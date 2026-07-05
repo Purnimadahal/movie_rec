@@ -1,0 +1,39 @@
+{% extends 'movieapp/base.html' %}
+
+{% block title %}Search Results - Movie Recommender{% endblock %}
+
+{% block content %}
+<h2 class="text-white">Search Results for "{{ query }}"</h2>
+
+<div class="row">
+    {% for movie in movies %}
+        <div class="col-md-3 mb-4">
+            <div class="card movie-card">
+                {% if movie.poster_url %}
+                    <img src="{{ movie.poster_url }}" class="card-img-top" alt="{{ movie.title }}">
+                {% else %}
+                    <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <span>No Image</span>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title">{{ movie.title }}</h6>
+                    <p class="card-text small">{{ movie.release_year }}</p>
+                    <span class="rating-badge small">⭐ {{ movie.imdb_rating }}</span>
+                    <a href="{% url 'movie_detail' movie.id %}" class="btn btn-sm btn-primary mt-2 d-block">View</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No movies found matching "{{ query }}".
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="mt-3">
+    <a href="{% url 'genre_selection' %}" class="btn btn-secondary">← Back to Genre Selection</a>
+</div>
+{% endblock %}

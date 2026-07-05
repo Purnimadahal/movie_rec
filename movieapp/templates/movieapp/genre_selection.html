@@ -1,0 +1,26 @@
+{% extends 'movieapp/base.html' %}
+
+{% block title %}Select Genre - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Select Your Favorite Genre</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Choose a genre to get personalized movie recommendations based on IMDb ratings:</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.genre.id_for_label }}" class="form-label">Genre</label>
+                        {{ form.genre }}
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Get Recommendations</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'movieapp/base.html' %}
+
+{% block title %}{{ genre.name }} Movies - Movie Recommender{% endblock %}
+
+{% block content %}
+<style>
+    .movie-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        height: 100%;
+        background: white;
+    }
+    .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+    }
+    .movie-poster {
+        height: 350px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    .movie-poster:hover {
+        transform: scale(1.05);
+    }
+    .rating-badge {
+        background: linear-gradient(135deg, #f5c518, #ffd700);
+        color: #000;
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-weight: bold;
+        display: inline-block;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .badge {
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        padding: 8px 15px !important;
+        font-size: 14px !important;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 25px;
+        padding: 8px 20px;
+        font-weight: 500;
+        transition: transform 0.2s;
+    }
+    .btn-primary:hover {
+        transform: scale(1.05);
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+    .card-title {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 15px;
+    }
+    .gradient-bg {
+        height: 350px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .movie-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+    .movie-title-display {
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        padding: 0 20px;
+    }
+    .movie-year-display {
+        font-size: 16px;
+        margin-top: 5px;
+        opacity: 0.9;
+    }
+    /* Gradient colors for fallback */
+    .gradient-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .gradient-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .gradient-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .gradient-4 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+    .gradient-5 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    .gradient-6 { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+    .gradient-7 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+    .gradient-8 { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+    .gradient-9 { background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%); }
+    .gradient-10 { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+</style>
+
+<div class="container mt-4">
+    <h2 class="text-white mb-3">{{ genre.name }} Movies</h2>
+    {% if preferred_industry %}
+        <p class="text-white-50 mb-4">Showing {{ preferred_industry.name }} movies in {{ genre.name }} genre (sorted by IMDb rating)</p>
+    {% else %}
+        <p class="text-white-50 mb-4">Top movies in {{ genre.name }} genre sorted by IMDb rating</p>
+    {% endif %}
+
+    <div class="row">
+        {% for movie in movies %}
+            <div class="col-md-4 mb-4">
+                <div class="card movie-card shadow-sm">
+                    <!-- MOVIE POSTERS FROM TMDB (ALL 79 MOVIES) -->
+                    {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" class="movie-poster" alt="{{ movie.title }}">
+                    {% else %}
+                        <!-- Fallback gradient background with cycle -->
+                        <div class="gradient-bg gradient-{% cycle '1' '2' '3' '4' '5' '6' '7' '8' '9' '10' %}">
+                            <span class="movie-icon">🎬</span>
+                            <span class="movie-title-display">{{ movie.title }}</span>
+                            <span class="movie-year-display">{{ movie.release_year }}</span>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Movie Details -->
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge {% if movie.industry.name == 'Bollywood' %}bg-success{% else %}bg-primary{% endif %}">
+                                {{ movie.industry.name }}
+                            </span>
+                            <span class="fw-bold text-muted">{{ movie.release_year }}</span>
+                        </div>
+                        
+                        <p class="card-text text-secondary mb-3">{{ movie.description|truncatechars:120 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="rating-badge">
+                                ⭐ {{ movie.imdb_rating }}
+                            </span>
+                            <a href="{% url 'movie_detail' movie.id %}" class="btn btn-primary">
+                                View Details →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No movies found in this genre.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-4 text-center">
+        <a href="{% url 'genre_selection' %}" class="btn btn-secondary btn-lg px-5">
+            ← Back to Genre Selection
+        </a>
+    </div>
+</div>
+{% endblock %}

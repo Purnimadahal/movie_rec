@@ -1,0 +1,51 @@
+{% extends 'movieapp/base.html' %}
+
+{% block title %}Select Industry - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">🎬 Choose Movie Industry</h4>
+            </div>
+            <div class="card-body">
+                <p class="lead">Do you want to watch Bollywood or Hollywood movies?</p>
+                
+                <!-- SIMPLIFIED FORM - NO CSS COMPLICATIONS -->
+                <form method="POST" action="{% url 'industry_selection' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label><strong>Select Industry:</strong></label>
+                        <select name="industry" class="form-control" style="padding: 10px; font-size: 16px;">
+                            <option value="">-- Select Bollywood or Hollywood --</option>
+                            <option value="1">🇮🇳 Bollywood</option>
+                            <option value="2">🇺🇸 Hollywood</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="padding: 10px 20px; font-size: 18px; cursor: pointer;">
+                        Continue to Genre Selection →
+                    </button>
+                </form>
+                
+                <div class="row mt-4">
+                    <div class="col-6 text-center">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>🇮🇳 Bollywood</h5>
+                            <small>Hindi Movies</small>
+                        </div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>🇺🇸 Hollywood</h5>
+                            <small>English Movies</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

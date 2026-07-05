@@ -1,0 +1,139 @@
+{% extends 'movieapp/base.html' %}
+
+{% block title %}Watch {{ movie.title }} - Movie Recommender{% endblock %}
+
+{% block content %}
+<style>
+    .watch-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .back-btn {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 25px;
+        text-decoration: none;
+        margin-bottom: 20px;
+        font-weight: 500;
+        transition: transform 0.2s;
+    }
+    .back-btn:hover {
+        transform: scale(1.05);
+        color: white;
+    }
+    h1 {
+        color: white;
+        margin-bottom: 20px;
+    }
+    .video-container {
+        background: #000;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        margin: 20px 0;
+    }
+    video {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    .no-video {
+        background: linear-gradient(135deg, #ff6b6b, #ee5253);
+        color: white;
+        padding: 60px 20px;
+        border-radius: 15px;
+        text-align: center;
+        margin: 20px 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .no-video h2 {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+    .no-video p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+    .movie-info {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .rating-badge {
+        background: #f5c518;
+        color: #000;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: bold;
+        display: inline-block;
+        margin-right: 10px;
+    }
+    .industry-badge {
+        padding: 8px 20px;
+        border-radius: 25px;
+        color: white;
+        display: inline-block;
+    }
+    .bg-bollywood { background: #28a745; }
+    .bg-hollywood { background: #007bff; }
+    .description {
+        color: #666;
+        line-height: 1.6;
+        margin: 20px 0;
+    }
+    .meta-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+</style>
+
+<div class="watch-container">
+    <a href="{% url 'movie_detail' movie.id %}" class="back-btn">← Back to Movie Details</a>
+    
+    <h1>{{ movie.title }} ({{ movie.release_year }})</h1>
+    
+    {% if movie.has_video and movie.video_file %}
+        <!-- Video Player -->
+        <div class="video-container">
+            <video controls poster="{{ movie.poster_url }}">
+                <source src="{{ movie.video_file.url }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    {% else %}
+        <!-- No Video Message -->
+        <div class="no-video">
+            <h2>🎬 Video Not Available</h2>
+            <p>This movie doesn't have a video file yet.</p>
+            <p style="margin-top: 20px;">Check back later or try another movie.</p>
+        </div>
+    {% endif %}
+    
+    <!-- Movie Information -->
+    <div class="movie-info">
+        <div style="margin-bottom: 20px;">
+            <span class="rating-badge">⭐ {{ movie.imdb_rating }}</span>
+            <span class="industry-badge {% if movie.industry.name == 'Bollywood' %}bg-bollywood{% else %}bg-hollywood{% endif %}">
+                {{ movie.industry.name }}
+            </span>
+        </div>
+        
+        <p class="description">{{ movie.description }}</p>
+        
+        <div class="meta-info">
+            <div><strong>Genre:</strong> {{ movie.genre.name }}</div>
+            <div><strong>Release Year:</strong> {{ movie.release_year }}</div>
+            <div><strong>Language:</strong> {% if movie.industry.name == 'Bollywood' %}Hindi{% else %}English{% endif %}</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
